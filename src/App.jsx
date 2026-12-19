@@ -227,6 +227,7 @@ function Hero() {
   )
 }
 
+
 function Intro() {
   return (
     <section className="intro section-padding" id="nosotros">
@@ -239,21 +240,43 @@ function Intro() {
       </div>
 
       <div className="intro-grid">
+
+        {/* IMÁGENES DEL EQUIPO */}
         <Reveal className="intro-image-wrapper">
-          <div className="intro-image">
-            <img
-              src="/images/trabajadores.jpeg"
-              alt="Equipo de trabajo de DISLOP"
-              loading="lazy"
-            />
-            <div className="intro-image-overlay" />
-            <span className="intro-image-label">
-              DISLOP · NUESTRO EQUIPO
-            </span>
+          <div className="intro-images">
+
+            {/* Primera imagen */}
+            <div className="intro-image">
+              <img
+                src="/images/trabajadores.jpeg"
+                alt="Equipo de trabajo de DISLOP"
+                loading="lazy"
+              />
+              <div className="intro-image-overlay" />
+              <span className="intro-image-label">
+                DISLOP · NUESTRO EQUIPO
+              </span>
+            </div>
+
+            {/* Segunda imagen */}
+            <div className="intro-image">
+              <img
+                src="/images/trabajadores2.jpeg"
+                alt="Personal de DISLOP trabajando"
+                loading="lazy"
+              />
+              <div className="intro-image-overlay" />
+              <span className="intro-image-label">
+                DISLOP · NUESTRO COMPROMISO
+              </span>
+            </div>
+
           </div>
+
           <div className="intro-image-number">01</div>
         </Reveal>
 
+        {/* TEXTO DE PRESENTACIÓN */}
         <Reveal delay={150}>
           <div className="intro-copy">
             <span className="intro-mini-label">
@@ -284,8 +307,10 @@ function Intro() {
             </a>
           </div>
         </Reveal>
+
       </div>
 
+      {/* PIE DE SECCIÓN */}
       <div className="intro-bottom">
         <span>DISLOP</span>
         <span>EL VALOR DE NUESTRO EQUIPO</span>
@@ -294,6 +319,7 @@ function Intro() {
     </section>
   )
 }
+
 
 
 
