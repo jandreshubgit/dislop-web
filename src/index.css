@@ -1583,3 +1583,253 @@ section {
     transform: none;
   }
 }
+
+
+/* =================================
+   METEORITO DE ENTRADA
+================================= */
+
+.meteor-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+  animation: meteorRemove 2.6s forwards;
+}
+
+.meteor-darkness {
+  position: absolute;
+  inset: 0;
+  background: #050505;
+  animation: darknessFade 2.6s forwards;
+}
+
+/* CUERPO DEL METEORITO */
+
+.meteor-object {
+  position: absolute;
+  top: -15%;
+  right: 12%;
+  width: 35px;
+  height: 35px;
+  transform: rotate(45deg);
+  animation: meteorFlight 1.45s cubic-bezier(.15,.65,.3,1) forwards;
+}
+
+.meteor-core {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffffff 0%,
+    #fff3bd 20%,
+    #ffb02e 50%,
+    #e64b08 75%,
+    transparent 100%
+  );
+
+  box-shadow:
+    0 0 15px #fff,
+    0 0 35px #ffbd45,
+    0 0 70px #ff641c;
+  z-index: 3;
+}
+
+/* ESTELA DE FUEGO */
+
+.meteor-tail {
+  position: absolute;
+  width: 18px;
+  height: 280px;
+  left: 8px;
+  bottom: 10px;
+
+  background: linear-gradient(
+    to top,
+    transparent,
+    rgba(255,70,0,.05),
+    rgba(255,110,20,.35),
+    rgba(255,190,65,.85),
+    #fff5d6
+  );
+
+  filter: blur(8px);
+  border-radius: 50%;
+  transform: rotate(0deg);
+  transform-origin: bottom;
+  z-index: 1;
+}
+
+.meteor-glow {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  top: -55px;
+  left: -55px;
+  border-radius: 50%;
+  background: rgba(255,130,30,.22);
+  filter: blur(35px);
+}
+
+/* MOVIMIENTO */
+
+@keyframes meteorFlight {
+  0% {
+    top: -15%;
+    right: 12%;
+    opacity: 0;
+    transform: rotate(45deg) scale(.3);
+  }
+
+  15% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    top: 85%;
+    right: 85%;
+    opacity: 0;
+    transform: rotate(45deg) scale(1.5);
+  }
+}
+
+/* OSCURIDAD */
+
+@keyframes darknessFade {
+  0% {
+    opacity: 1;
+  }
+
+  65% {
+    opacity: .85;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* DESTELLO */
+
+.meteor-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 15% 85%,
+    rgba(255,220,150,.95),
+    rgba(255,130,30,.35) 10%,
+    transparent 35%
+  );
+
+  opacity: 0;
+  animation: impactFlash .7s 1.35s ease-out forwards;
+}
+
+@keyframes impactFlash {
+  0% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* DESAPARICIÓN */
+
+@keyframes meteorRemove {
+  0%, 85% {
+    visibility: visible;
+  }
+
+  100% {
+    visibility: hidden;
+  }
+}
+
+/* MÓVILES */
+
+@media (max-width: 650px) {
+  .meteor-object {
+    width: 25px;
+    height: 25px;
+  }
+
+  .meteor-tail {
+    height: 200px;
+  }
+}
+
+/* ACCESIBILIDAD */
+
+@media (prefers-reduced-motion: reduce) {
+  .meteor-intro {
+    display: none;
+  }
+}
+
+
+/* ======================================
+   METEORITO CINEMATOGRÁFICO
+====================================== */
+
+.meteor-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  animation: meteorOverlay 2.8s forwards;
+}
+
+.meteor-background {
+  position: absolute;
+  inset: 0;
+  background: #020202;
+  opacity: 1;
+  animation: meteorDarkness 2.8s ease forwards;
+}
+
+.meteor-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes meteorDarkness {
+  0%, 65% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes meteorOverlay {
+  0%, 90% {
+    visibility: visible;
+  }
+
+  100% {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meteor-intro {
+    display: none;
+  }
+}

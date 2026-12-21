@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import {
   Menu,
   X,
@@ -592,6 +592,251 @@ function FloatingWhatsApp() {
   )
 }
 
+
+function MeteorEffect() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    if (reducedMotion) return
+
+    let animationFrame
+    let particles = []
+    let width = window.innerWidth
+    let height = window.innerHeight
+    let startTime = null
+
+    const duration = 2300
+
+    const resize = () => {
+      width = window.innerWidth
+      height = window.innerHeight
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+      canvas.width = width * dpr
+      canvas.height = height * dpr
+
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+
+    resize()
+    window.addEventListener('resize', resize)
+
+    const random = (min, max) =>
+      Math.random() * (max - min) + min
+
+    const drawMeteor = (x, y, progress) => {
+      const angle = Math.PI * 0.75
+
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(angle)
+
+      // Resplandor exterior
+      const glow = ctx.createRadialGradient(
+        0, 0, 2,
+        0, 0, 100
+      )
+
+      glow.addColorStop(0, 'rgba(255,245,190,.9)')
+      glow.addColorStop(.15, 'rgba(255,155,40,.4)')
+      glow.addColorStop(.5, 'rgba(255,75,10,.12)')
+      glow.addColorStop(1, 'transparent')
+
+      ctx.fillStyle = glow
+      ctx.beginPath()
+      ctx.arc(0, 0, 100, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Estela principal de fuego
+      const tail = ctx.createLinearGradient(0, 0, -340, 0)
+
+      tail.addColorStop(0, 'rgba(255,255,235,1)')
+      tail.addColorStop(.08, 'rgba(255,220,130,.95)')
+      tail.addColorStop(.25, 'rgba(255,135,35,.8)')
+      tail.addColorStop(.55, 'rgba(255,75,12,.3)')
+      tail.addColorStop(1, 'rgba(255,40,0,0)')
+
+      ctx.fillStyle = tail
+      ctx.beginPath()
+      ctx.moveTo(-5, -5)
+      ctx.quadraticCurveTo(-120, -30, -340, 0)
+      ctx.quadraticCurveTo(-120, 30, -5, 5)
+      ctx.closePath()
+      ctx.fill()
+
+      // Segunda capa de fuego
+      ctx.shadowColor = '#ff8b24'
+      ctx.shadowBlur = 30
+
+      const innerTail = ctx.createLinearGradient(0, 0, -230, 0)
+      innerTail.addColorStop(0, '#fffbdc')
+      innerTail.addColorStop(.15, '#ffc34d')
+      innerTail.addColorStop(.5, 'rgba(255,95,15,.6)')
+      innerTail.addColorStop(1, 'transparent')
+
+      ctx.fillStyle = innerTail
+      ctx.beginPath()
+      ctx.moveTo(-8, -3)
+      ctx.quadraticCurveTo(-100, -12, -230, 0)
+      ctx.quadraticCurveTo(-100, 12, -8, 3)
+      ctx.fill()
+
+      ctx.shadowBlur = 0
+
+      // Núcleo rocoso irregular
+      const rockGradient = ctx.createRadialGradient(
+        -3, -5, 1,
+        0, 0, 23
+      )
+
+      rockGradient.addColorStop(0, '#fff8db')
+      rockGradient.addColorStop(.25, '#ffcc70')
+      rockGradient.addColorStop(.55, '#a94b20')
+      rockGradient.addColorStop(.85, '#46251a')
+      rockGradient.addColorStop(1, '#17110e')
+
+      ctx.shadowColor = '#ffb344'
+      ctx.shadowBlur = 25
+      ctx.fillStyle = rockGradient
+
+      ctx.beginPath()
+      ctx.moveTo(23, 0)
+      ctx.lineTo(13, -12)
+      ctx.lineTo(1, -18)
+      ctx.lineTo(-12, -12)
+      ctx.lineTo(-20, -3)
+      ctx.lineTo(-15, 10)
+      ctx.lineTo(-3, 17)
+      ctx.lineTo(13, 11)
+      ctx.closePath()
+      ctx.fill()
+
+      ctx.shadowBlur = 0
+
+      // Superficie incandescente
+      ctx.fillStyle = 'rgba(255,180,70,.7)'
+      ctx.beginPath()
+      ctx.arc(7, -5, 5, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.restore()
+    }
+
+    const createParticles = (x, y) => {
+      for (let i = 0; i < 5; i++) {
+        particles.push({
+          x: x + random(-8, 8),
+          y: y + random(-8, 8),
+          vx: random(-7, 2),
+          vy: random(-2, 7),
+          size: random(1, 4),
+          life: 1,
+          decay: random(.018, .045),
+          color: Math.random() > .5 ? '#ffb347' : '#ff6326',
+        })
+      }
+    }
+
+    const drawParticles = () => {
+      particles.forEach((p) => {
+        p.x += p.vx
+        p.y += p.vy
+        p.life -= p.decay
+
+        ctx.globalAlpha = Math.max(0, p.life)
+        ctx.fillStyle = p.color
+        ctx.shadowColor = p.color
+        ctx.shadowBlur = 12
+
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+        ctx.fill()
+      })
+
+      ctx.globalAlpha = 1
+      ctx.shadowBlur = 0
+
+      particles = particles.filter(p => p.life > 0)
+    }
+
+    const animate = (timestamp) => {
+      if (!startTime) startTime = timestamp
+
+      const elapsed = timestamp - startTime
+      const progress = Math.min(elapsed / duration, 1)
+
+      ctx.clearRect(0, 0, width, height)
+
+      // Movimiento diagonal
+      const x = width * 1.08 - width * 1.22 * progress
+      const y = -height * .08 + height * 1.16 * progress
+
+      // Aceleración progresiva
+      const eased = progress * progress * (3 - 2 * progress)
+
+      const meteorX = width * 1.08 - width * 1.22 * eased
+      const meteorY = -height * .08 + height * 1.16 * eased
+
+      if (progress < .96) {
+        drawMeteor(meteorX, meteorY, progress)
+        createParticles(meteorX, meteorY)
+      }
+
+      drawParticles()
+
+      // Destello al salir de pantalla
+      if (progress > .88) {
+        const flashProgress = (progress - .88) / .12
+        const opacity = Math.sin(flashProgress * Math.PI) * .55
+
+        const flash = ctx.createRadialGradient(
+          meteorX, meteorY, 0,
+          meteorX, meteorY, 220
+        )
+
+        flash.addColorStop(0, `rgba(255,235,185,${opacity})`)
+        flash.addColorStop(.2, `rgba(255,145,45,${opacity * .6})`)
+        flash.addColorStop(1, 'rgba(255,100,20,0)')
+
+        ctx.fillStyle = flash
+        ctx.fillRect(0, 0, width, height)
+      }
+
+      if (progress < 1 || particles.length > 0) {
+        animationFrame = requestAnimationFrame(animate)
+      }
+    }
+
+    animationFrame = requestAnimationFrame(animate)
+
+    return () => {
+      cancelAnimationFrame(animationFrame)
+      window.removeEventListener('resize', resize)
+    }
+  }, [])
+
+  return (
+    <div className="meteor-intro">
+      <div className="meteor-background" />
+      <canvas ref={canvasRef} className="meteor-canvas" />
+    </div>
+  )
+}
+
 export default function App() {
   useEffect(() => {
     const elements = document.querySelectorAll('.reveal')
@@ -620,6 +865,8 @@ export default function App() {
 
   return (
     <>
+      <MeteorEffect />
+
       <Navbar />
       <main>
         <Hero />
