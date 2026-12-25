@@ -230,7 +230,54 @@ function Hero() {
 }
 
 
+
 function Intro() {
+  const images = [
+    {
+      src: '/images/trabajadores.jpeg',
+      alt: 'Equipo de trabajo de DISLOP',
+      label: 'DISLOP · NUESTRO EQUIPO',
+    },
+    {
+      src: '/images/trabajadores2.jpeg',
+      alt: 'Personal de DISLOP trabajando',
+      label: 'DISLOP · NUESTRO COMPROMISO',
+    },
+    {
+      src: '/images/trabajadores3.jpeg',
+      alt: 'Equipo DISLOP',
+      label: 'DISLOP · NUESTRA HISTORIA',
+    },
+    {
+      src: '/images/trabajadores4.jpeg',
+      alt: 'Equipo suicida',
+      label: 'RONAL, CHICHICO, DON JUAN',
+    },
+    {
+      src: '/images/trabajadores5.jpeg',
+      alt: 'EPA',
+      label: 'EPA',
+    },
+  ]
+
+  const [current, setCurrent] = useState(0)
+
+  const next = () => {
+    setCurrent((prev) => (prev + 1) % images.length)
+  }
+
+  const previous = () => {
+    setCurrent((prev) =>
+      (prev - 1 + images.length) % images.length
+    )
+  }
+
+  useEffect(() => {
+    const interval = setInterval(next, 4000)
+
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <section className="intro section-padding" id="nosotros">
       <div className="intro-top">
@@ -243,34 +290,59 @@ function Intro() {
 
       <div className="intro-grid">
 
-        {/* IMÁGENES DEL EQUIPO */}
         <Reveal className="intro-image-wrapper">
-          <div className="intro-images">
+          <div className="intro-carousel">
 
-            {/* Primera imagen */}
-            <div className="intro-image">
-              <img
-                src="/images/trabajadores.jpeg"
-                alt="Equipo de trabajo de DISLOP"
-                loading="lazy"
-              />
-              <div className="intro-image-overlay" />
-              <span className="intro-image-label">
-                DISLOP · NUESTRO EQUIPO
-              </span>
+            {images.map((image, index) => (
+              <div
+                key={image.src}
+                className={`intro-slide ${
+                  current === index ? 'active' : ''
+                }`}
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  loading="lazy"
+                />
+
+                <div className="intro-image-overlay" />
+
+                <span className="intro-image-label">
+                  {image.label}
+                </span>
+              </div>
+            ))}
+
+            <button
+              className="carousel-arrow carousel-prev"
+              onClick={previous}
+              aria-label="Imagen anterior"
+            >
+              ‹
+            </button>
+
+            <button
+              className="carousel-arrow carousel-next"
+              onClick={next}
+              aria-label="Imagen siguiente"
+            >
+              ›
+            </button>
+
+            <div className="carousel-dots">
+              {images.map((image, index) => (
+                <button
+                  key={image.src}
+                  className={current === index ? 'active' : ''}
+                  onClick={() => setCurrent(index)}
+                  aria-label={`Ver imagen ${index + 1}`}
+                />
+              ))}
             </div>
 
-            {/* Segunda imagen */}
-            <div className="intro-image">
-              <img
-                src="/images/trabajadores2.jpeg"
-                alt="Personal de DISLOP trabajando"
-                loading="lazy"
-              />
-              <div className="intro-image-overlay" />
-              <span className="intro-image-label">
-                DISLOP · NUESTRO COMPROMISO
-              </span>
+            <div className="carousel-counter">
+              0{current + 1} / 0{images.length}
             </div>
 
           </div>
@@ -278,7 +350,6 @@ function Intro() {
           <div className="intro-image-number">01</div>
         </Reveal>
 
-        {/* TEXTO DE PRESENTACIÓN */}
         <Reveal delay={150}>
           <div className="intro-copy">
             <span className="intro-mini-label">
@@ -312,7 +383,6 @@ function Intro() {
 
       </div>
 
-      {/* PIE DE SECCIÓN */}
       <div className="intro-bottom">
         <span>DISLOP</span>
         <span>EL VALOR DE NUESTRO EQUIPO</span>
@@ -321,6 +391,7 @@ function Intro() {
     </section>
   )
 }
+
 
 function Products() {
   return (
