@@ -1,5 +1,6 @@
 
 import { useEffect, useState, useRef } from 'react'
+import Meteor3D from './Meteor3D'
 import {
   Menu,
   X,
@@ -14,6 +15,7 @@ import {
   MoveUpRight,
   ChevronDown,
 } from 'lucide-react'
+
 
 const WHATSAPP = '59176727968'
 
@@ -320,56 +322,6 @@ function Intro() {
   )
 }
 
-
-
-
-/*function Intro() {
-  return (
-    <section className="intro section-padding" id="nosotros">
-      <div className="intro-top">
-        <span className="eyebrow dark">
-          <span className="eyebrow-line" />
-          01 — NUESTRA ESENCIA
-        </span>
-        <span className="intro-decoration">✳</span>
-      </div>
-
-      <div className="intro-grid">
-        <Reveal>
-          <h2>
-            No es solamente
-            <br />
-            un panetón.
-            <br />
-            <span>Es una forma de compartir.</span>
-          </h2>
-        </Reveal>
-
-        <Reveal delay={150}>
-          <div className="intro-copy">
-            <span className="intro-mini-label">UNA HISTORIA DE SABOR</span>
-            <p>
-              En DISLOP creemos que los mejores momentos se comparten.
-              Por eso presentamos ORO DORADO, una línea de panetones
-              pensada para acompañar celebraciones, reunir familias
-              y crear recuerdos que permanecen.
-            </p>
-            <a href="#productos" className="dark-link">
-              Explora nuestra colección <ArrowUpRight size={17} />
-            </a>
-          </div>
-        </Reveal>
-      </div>
-
-      <div className="intro-bottom">
-        <span>DISLOP</span>
-        <span>EL PLACER DE COMPARTIR</span>
-        <span>ORO DORADO © 2026</span>
-      </div>
-    </section>
-  )
-}*/
-
 function Products() {
   return (
     <section className="products-section section-padding" id="productos">
@@ -592,7 +544,6 @@ function FloatingWhatsApp() {
   )
 }
 
-
 function MeteorEffect() {
   const canvasRef = useRef(null)
 
@@ -603,19 +554,21 @@ function MeteorEffect() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-
-    if (reducedMotion) return
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) return
 
     let animationFrame
+    let startTime = null
     let particles = []
+
     let width = window.innerWidth
     let height = window.innerHeight
-    let startTime = null
 
-    const duration = 2300
+    const duration = 2800
+
+    const random = (min, max) =>
+      Math.random() * (max - min) + min
 
     const resize = () => {
       width = window.innerWidth
@@ -635,122 +588,179 @@ function MeteorEffect() {
     resize()
     window.addEventListener('resize', resize)
 
-    const random = (min, max) =>
-      Math.random() * (max - min) + min
-
+    // DIBUJAR METEORITO
+    
     const drawMeteor = (x, y, progress) => {
-      const angle = Math.PI * 0.75
-
       ctx.save()
-      ctx.translate(x, y)
-      ctx.rotate(angle)
 
-      // Resplandor exterior
-      const glow = ctx.createRadialGradient(
-        0, 0, 2,
-        0, 0, 100
+      ctx.translate(x, y)
+
+      // Dirección diagonal
+      ctx.rotate(Math.PI * 0.75)
+
+      // AUMENTAR TAMAÑO GENERAL
+      ctx.scale(1.8, 1.8)
+
+      // RESPLANDOR EXTERIOR
+      const atmosphere = ctx.createRadialGradient(
+        0, 0, 5,
+        0, 0, 180
       )
 
-      glow.addColorStop(0, 'rgba(255,245,190,.9)')
-      glow.addColorStop(.15, 'rgba(255,155,40,.4)')
-      glow.addColorStop(.5, 'rgba(255,75,10,.12)')
-      glow.addColorStop(1, 'transparent')
+      atmosphere.addColorStop(0, 'rgba(255,245,190,.65)')
+      atmosphere.addColorStop(.2, 'rgba(255,150,35,.28)')
+      atmosphere.addColorStop(.5, 'rgba(255,75,10,.10)')
+      atmosphere.addColorStop(1, 'transparent')
 
-      ctx.fillStyle = glow
+      ctx.fillStyle = atmosphere
       ctx.beginPath()
-      ctx.arc(0, 0, 100, 0, Math.PI * 2)
+      ctx.arc(0, 0, 180, 0, Math.PI * 2)
       ctx.fill()
 
-      // Estela principal de fuego
-      const tail = ctx.createLinearGradient(0, 0, -340, 0)
+      // ESTELA PRINCIPAL
+      const tail = ctx.createLinearGradient(
+        0, 0, -550, 0
+      )
 
-      tail.addColorStop(0, 'rgba(255,255,235,1)')
-      tail.addColorStop(.08, 'rgba(255,220,130,.95)')
-      tail.addColorStop(.25, 'rgba(255,135,35,.8)')
-      tail.addColorStop(.55, 'rgba(255,75,12,.3)')
+      tail.addColorStop(0, 'rgba(255,255,245,1)')
+      tail.addColorStop(.08, 'rgba(255,226,155,.95)')
+      tail.addColorStop(.25, 'rgba(255,151,45,.85)')
+      tail.addColorStop(.55, 'rgba(255,75,15,.38)')
       tail.addColorStop(1, 'rgba(255,40,0,0)')
+
+      ctx.shadowColor = '#ff761b'
+      ctx.shadowBlur = 45
 
       ctx.fillStyle = tail
       ctx.beginPath()
-      ctx.moveTo(-5, -5)
-      ctx.quadraticCurveTo(-120, -30, -340, 0)
-      ctx.quadraticCurveTo(-120, 30, -5, 5)
+      ctx.moveTo(-5, -9)
+      ctx.quadraticCurveTo(-190, -65, -550, 0)
+      ctx.quadraticCurveTo(-190, 65, -5, 9)
       ctx.closePath()
       ctx.fill()
 
-      // Segunda capa de fuego
-      ctx.shadowColor = '#ff8b24'
-      ctx.shadowBlur = 30
-
-      const innerTail = ctx.createLinearGradient(0, 0, -230, 0)
-      innerTail.addColorStop(0, '#fffbdc')
-      innerTail.addColorStop(.15, '#ffc34d')
-      innerTail.addColorStop(.5, 'rgba(255,95,15,.6)')
-      innerTail.addColorStop(1, 'transparent')
-
-      ctx.fillStyle = innerTail
-      ctx.beginPath()
-      ctx.moveTo(-8, -3)
-      ctx.quadraticCurveTo(-100, -12, -230, 0)
-      ctx.quadraticCurveTo(-100, 12, -8, 3)
-      ctx.fill()
-
-      ctx.shadowBlur = 0
-
-      // Núcleo rocoso irregular
-      const rockGradient = ctx.createRadialGradient(
-        -3, -5, 1,
-        0, 0, 23
+      // ESTELA CENTRAL INCANDESCENTE
+      const innerFire = ctx.createLinearGradient(
+        0, 0, -370, 0
       )
 
-      rockGradient.addColorStop(0, '#fff8db')
-      rockGradient.addColorStop(.25, '#ffcc70')
-      rockGradient.addColorStop(.55, '#a94b20')
-      rockGradient.addColorStop(.85, '#46251a')
-      rockGradient.addColorStop(1, '#17110e')
+      innerFire.addColorStop(0, '#ffffff')
+      innerFire.addColorStop(.12, '#fff0b2')
+      innerFire.addColorStop(.35, '#ffad35')
+      innerFire.addColorStop(.7, 'rgba(255,75,10,.4)')
+      innerFire.addColorStop(1, 'transparent')
 
-      ctx.shadowColor = '#ffb344'
       ctx.shadowBlur = 25
-      ctx.fillStyle = rockGradient
+      ctx.fillStyle = innerFire
 
       ctx.beginPath()
-      ctx.moveTo(23, 0)
-      ctx.lineTo(13, -12)
-      ctx.lineTo(1, -18)
-      ctx.lineTo(-12, -12)
-      ctx.lineTo(-20, -3)
-      ctx.lineTo(-15, 10)
-      ctx.lineTo(-3, 17)
-      ctx.lineTo(13, 11)
+      ctx.moveTo(-8, -4)
+      ctx.quadraticCurveTo(-160, -22, -370, 0)
+      ctx.quadraticCurveTo(-160, 22, -8, 4)
       ctx.closePath()
       ctx.fill()
 
       ctx.shadowBlur = 0
 
-      // Superficie incandescente
-      ctx.fillStyle = 'rgba(255,180,70,.7)'
+      // NÚCLEO ROCOSO
+      const rock = ctx.createRadialGradient(
+        -12, -17, 2,
+        4, 4, 48
+      )
+
+      rock.addColorStop(0, '#fff8d6')
+      rock.addColorStop(.12, '#ffd17a')
+      rock.addColorStop(.3, '#d77b35')
+      rock.addColorStop(.55, '#78402a')
+      rock.addColorStop(.8, '#392019')
+      rock.addColorStop(1, '#120b09')
+
+      ctx.shadowColor = '#ff8c32'
+      ctx.shadowBlur = 45
+
+      ctx.fillStyle = rock
+
+      // Forma irregular de roca
       ctx.beginPath()
-      ctx.arc(7, -5, 5, 0, Math.PI * 2)
+      ctx.moveTo(37, -8)
+      ctx.lineTo(31, -25)
+      ctx.lineTo(15, -39)
+      ctx.lineTo(-5, -42)
+      ctx.lineTo(-25, -29)
+      ctx.lineTo(-39, -13)
+      ctx.lineTo(-43, 8)
+      ctx.lineTo(-29, 31)
+      ctx.lineTo(-8, 41)
+      ctx.lineTo(15, 33)
+      ctx.lineTo(34, 19)
+      ctx.closePath()
       ctx.fill()
+
+      ctx.shadowBlur = 0
+
+      // CRÁTERES
+      ctx.fillStyle = 'rgba(28,12,8,.65)'
+
+      ctx.beginPath()
+      ctx.arc(12, 8, 9, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.beginPath()
+      ctx.arc(-19, -13, 6, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.beginPath()
+      ctx.arc(2, -27, 4, 0, Math.PI * 2)
+      ctx.fill()
+
+      // ZONAS INCANDESCENTES
+      ctx.shadowColor = '#ff9c30'
+      ctx.shadowBlur = 20
+
+      ctx.fillStyle = '#ffb347'
+      ctx.beginPath()
+      ctx.ellipse(-17, 14, 9, 4, -.6, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.fillStyle = '#ffe4a0'
+      ctx.beginPath()
+      ctx.ellipse(-8, -29, 7, 3, -.4, 0, Math.PI * 2)
+      ctx.fill()
+
+      ctx.shadowBlur = 0
+
+      // BORDES INCANDESCENTES
+      ctx.strokeStyle = 'rgba(255,175,75,.7)'
+      ctx.lineWidth = 2
+
+      ctx.beginPath()
+      ctx.moveTo(-35, -10)
+      ctx.lineTo(-25, -27)
+      ctx.lineTo(-5, -38)
+      ctx.stroke()
 
       ctx.restore()
     }
 
+    // CREAR CHISPAS
     const createParticles = (x, y) => {
       for (let i = 0; i < 5; i++) {
         particles.push({
-          x: x + random(-8, 8),
-          y: y + random(-8, 8),
-          vx: random(-7, 2),
-          vy: random(-2, 7),
-          size: random(1, 4),
+          x: x + random(-20, 20),
+          y: y + random(-20, 20),
+          vx: random(-9, 3),
+          vy: random(-4, 9),
+          size: random(1.5, 5),
           life: 1,
-          decay: random(.018, .045),
-          color: Math.random() > .5 ? '#ffb347' : '#ff6326',
+          decay: random(.015, .035),
+          color: Math.random() > .5
+            ? '#ffb347'
+            : '#ff6326',
         })
       }
     }
 
+    // DIBUJAR CHISPAS
     const drawParticles = () => {
       particles.forEach((p) => {
         p.x += p.vx
@@ -760,7 +770,7 @@ function MeteorEffect() {
         ctx.globalAlpha = Math.max(0, p.life)
         ctx.fillStyle = p.color
         ctx.shadowColor = p.color
-        ctx.shadowBlur = 12
+        ctx.shadowBlur = 15
 
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
@@ -773,6 +783,7 @@ function MeteorEffect() {
       particles = particles.filter(p => p.life > 0)
     }
 
+    // ANIMACIÓN PRINCIPAL
     const animate = (timestamp) => {
       if (!startTime) startTime = timestamp
 
@@ -782,35 +793,39 @@ function MeteorEffect() {
       ctx.clearRect(0, 0, width, height)
 
       // Movimiento diagonal
-      const x = width * 1.08 - width * 1.22 * progress
-      const y = -height * .08 + height * 1.16 * progress
-
-      // Aceleración progresiva
       const eased = progress * progress * (3 - 2 * progress)
 
-      const meteorX = width * 1.08 - width * 1.22 * eased
-      const meteorY = -height * .08 + height * 1.16 * eased
+      const meteorX = width * 1.12 - width * 1.24 * eased
+      const meteorY = -height * .12 + height * 1.24 * eased
 
-      if (progress < .96) {
-        drawMeteor(meteorX, meteorY, progress)
+      if (progress < .97) {
+        drawMeteor(meteorX, meteorY)
         createParticles(meteorX, meteorY)
       }
 
       drawParticles()
 
-      // Destello al salir de pantalla
+      // DESTELLO FINAL
       if (progress > .88) {
         const flashProgress = (progress - .88) / .12
-        const opacity = Math.sin(flashProgress * Math.PI) * .55
+        const opacity = Math.sin(flashProgress * Math.PI) * .45
 
         const flash = ctx.createRadialGradient(
           meteorX, meteorY, 0,
-          meteorX, meteorY, 220
+          meteorX, meteorY, 350
         )
 
-        flash.addColorStop(0, `rgba(255,235,185,${opacity})`)
-        flash.addColorStop(.2, `rgba(255,145,45,${opacity * .6})`)
-        flash.addColorStop(1, 'rgba(255,100,20,0)')
+        flash.addColorStop(
+          0,
+          `rgba(255,240,190,${opacity})`
+        )
+
+        flash.addColorStop(
+          .3,
+          `rgba(255,130,35,${opacity * .6})`
+        )
+
+        flash.addColorStop(1, 'rgba(255,70,10,0)')
 
         ctx.fillStyle = flash
         ctx.fillRect(0, 0, width, height)
@@ -832,10 +847,14 @@ function MeteorEffect() {
   return (
     <div className="meteor-intro">
       <div className="meteor-background" />
-      <canvas ref={canvasRef} className="meteor-canvas" />
+      <canvas
+        ref={canvasRef}
+        className="meteor-canvas"
+      />
     </div>
   )
 }
+
 
 export default function App() {
   useEffect(() => {
@@ -865,7 +884,7 @@ export default function App() {
 
   return (
     <>
-      <MeteorEffect />
+      <Meteor3D />
 
       <Navbar />
       <main>
